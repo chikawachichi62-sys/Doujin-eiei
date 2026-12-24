@@ -44,6 +44,7 @@ import { StudioInspector } from './components/StudioInspector';
 import { GrammarTutorView } from './components/GrammarTutorView';
 import { GlossaryDatabaseView } from './components/GlossaryDatabaseView';
 import { ContextMemoryView } from './components/ContextMemoryView';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 
 type AppTab = 'studio' | 'grammar' | 'glossary' | 'context';
 
@@ -907,13 +908,16 @@ export default function App() {
                   คลังศัพท์โดจิน <strong className="font-mono-num text-stone-900">{allGlossaryTerms.length}</strong> คำพร้อมใช้งาน
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab('context')}
-                className="text-xs font-medium text-[#C83E4D] hover:text-[#B03240] whitespace-nowrap shrink-0"
-              >
-                แก้ไขตัวละคร & บริบท →
-              </button>
+              <div className="flex items-center gap-3 shrink-0">
+                <PWAInstallButton />
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('context')}
+                  className="text-xs font-medium text-[#C83E4D] hover:text-[#B03240] whitespace-nowrap shrink-0"
+                >
+                  แก้ไขตัวละคร & บริบท →
+                </button>
+              </div>
             </div>
 
             {/* Two-Zone Manga Studio Split */}
@@ -992,6 +996,7 @@ export default function App() {
           />
         )}
       </main>
+      <OfflineIndicator />
     </div>
   );
 }

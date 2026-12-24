@@ -1,0 +1,15 @@
+{
+  "appId": "com.komalex.studio",
+  "appName": "KomaLex Studio",
+  "webDir": "dist",
+  "server": {
+    "url": "https://ais-pre-fmsgc4jqshxgzx6wnnuuen-614211211497.asia-northeast1.run.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
