@@ -1,0 +1,8 @@
+{
+  "name": "KomaLex Studio",
+  "description": "Doujin & manga OCR translation workbench with context memory, specialized terminology database, speech-bubble typesetting, and interactive grammar tutoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

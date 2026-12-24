@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "GlossaryTerm": {
+      "title": "GlossaryTerm",
+      "description": "A specialized Doujin or manga translation term entry owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who owns this term."
+        },
+        "sourceTerm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Original word, SFX, or phrase in the source language."
+        },
+        "reading": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Furigana, romanization, or pronunciation guide."
+        },
+        "targetTranslation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Preferred natural Thai or target-language translation."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["sfx", "honorific", "slang", "trope", "character", "speech_style", "idiom"],
+          "description": "Category of the Doujin/manga terminology."
+        },
+        "sourceLang": {
+          "type": "string",
+          "enum": ["ja", "ko", "zh", "en"],
+          "description": "Source language code."
+        },
+        "nuanceNote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Context, tone, or usage explanation."
+        },
+        "exampleJp": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Example manga line showing this term in action."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "sourceTerm",
+        "reading",
+        "targetTranslation",
+        "category",
+        "sourceLang",
+        "nuanceNote",
+        "exampleJp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContextProfile": {
+      "title": "ContextProfile",
+      "description": "A Doujin/manga translation project memory profile tracking tone, reading order, world context, and continuity.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Series or doujin project title."
+        },
+        "sourceLang": {
+          "type": "string",
+          "enum": ["ja", "ko", "zh", "en"],
+          "description": "Source language."
+        },
+        "targetLang": {
+          "type": "string",
+          "enum": ["th", "en"],
+          "description": "Target translation language."
+        },
+        "readingOrder": {
+          "type": "string",
+          "enum": ["rtl", "ltr"],
+          "description": "Manga panel reading order (right-to-left or left-to-right)."
+        },
+        "translationTone": {
+          "type": "string",
+          "enum": ["natural_casual", "expressive_doujin", "dramatic_fantasy", "polite_literary", "raw_slang"],
+          "description": "Target localization voice and tone."
+        },
+        "worldContext": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Setting, genre, and relationship context injected into translation prompts."
+        },
+        "recentDialogueContext": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Rolling summary of previous page dialogue for cohesive multi-page translation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "sourceLang",
+        "targetLang",
+        "readingOrder",
+        "translationTone",
+        "worldContext",
+        "recentDialogueContext",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CharacterProfile": {
+      "title": "CharacterProfile",
+      "description": "A character speech profile stored under a ContextProfile for consistent pronouns and tone.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner."
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent context profile ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Character display name."
+        },
+        "firstPerson": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "First-person pronoun mapping (e.g. 俺 -> ฉัน/นาย)."
+        },
+        "secondPerson": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Second-person pronoun mapping (e.g. 先輩 -> รุ่นพี่)."
+        },
+        "speechStyle": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Personality, ending particles, and tone notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "profileId",
+        "name",
+        "firstPerson",
+        "secondPerson",
+        "speechStyle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GrammarNote": {
+      "title": "GrammarNote",
+      "description": "A saved grammar study breakdown bookmarked from a translated manga bubble.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner."
+        },
+        "sourceSentence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Original manga sentence."
+        },
+        "translatedSentence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Fluent localized translation."
+        },
+        "sourceLang": {
+          "type": "string",
+          "enum": ["ja", "ko", "zh", "en"],
+          "description": "Source language code."
+        },
+        "grammarPattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Primary grammar structure or spoken contraction."
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Detailed grammar teaching explanation."
+        },
+        "politenessLevel": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Speech register or formality level."
+        },
+        "mangaNuance": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Nuance explaining how this phrasing feels in manga/doujin dialogue."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "sourceSentence",
+        "translatedSentence",
+        "sourceLang",
+        "grammarPattern",
+        "explanation",
+        "politenessLevel",
+        "mangaNuance",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/glossaryTerms/{termId}": {
+      "schema": { "$ref": "#/entities/GlossaryTerm" },
+      "description": "User-owned specialized Doujin and manga glossary entries."
+    },
+    "/contextProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/ContextProfile" },
+      "description": "User-owned manga/doujin translation context memory profiles."
+    },
+    "/contextProfiles/{profileId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/CharacterProfile" },
+      "description": "Character speech style and pronoun profiles scoped to a parent ContextProfile."
+    },
+    "/grammarNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/GrammarNote" },
+      "description": "User-owned saved grammar notes extracted from manga dialogue."
+    }
+  }
+}

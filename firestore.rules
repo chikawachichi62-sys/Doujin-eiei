@@ -1,0 +1,301 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isValidSourceLang(lang) {
+      return lang is string && lang in ['ja', 'ko', 'zh', 'en'];
+    }
+
+    function isValidTargetLang(lang) {
+      return lang is string && lang in ['th', 'en'];
+    }
+
+    function isValidGlossaryCategory(cat) {
+      return cat is string && cat in ['sfx', 'honorific', 'slang', 'trope', 'character', 'speech_style', 'idiom'];
+    }
+
+    function isValidReadingOrder(order) {
+      return order is string && order in ['rtl', 'ltr'];
+    }
+
+    function isValidTranslationTone(tone) {
+      return tone is string && tone in ['natural_casual', 'expressive_doujin', 'dramatic_fantasy', 'polite_literary', 'raw_slang'];
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidGlossaryTerm(data) {
+      return data.keys().hasAll([
+        'ownerId', 'sourceTerm', 'reading', 'targetTranslation',
+        'category', 'sourceLang', 'nuanceNote', 'exampleJp', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'sourceTerm', 'reading', 'targetTranslation',
+        'category', 'sourceLang', 'nuanceNote', 'exampleJp', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.sourceTerm is string && data.sourceTerm.size() >= 1 && data.sourceTerm.size() <= 120
+      && data.reading is string && data.reading.size() <= 120
+      && data.targetTranslation is string && data.targetTranslation.size() >= 1 && data.targetTranslation.size() <= 200
+      && isValidGlossaryCategory(data.category)
+      && isValidSourceLang(data.sourceLang)
+      && data.nuanceNote is string && data.nuanceNote.size() <= 500
+      && data.exampleJp is string && data.exampleJp.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidContextProfile(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'sourceLang', 'targetLang',
+        'readingOrder', 'translationTone', 'worldContext', 'recentDialogueContext',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'title', 'sourceLang', 'targetLang',
+        'readingOrder', 'translationTone', 'worldContext', 'recentDialogueContext',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && isValidSourceLang(data.sourceLang)
+      && isValidTargetLang(data.targetLang)
+      && isValidReadingOrder(data.readingOrder)
+      && isValidTranslationTone(data.translationTone)
+      && data.worldContext is string && data.worldContext.size() <= 1000
+      && data.recentDialogueContext is string && data.recentDialogueContext.size() <= 2000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCharacterProfile(data, parentProfileId) {
+      return data.keys().hasAll([
+        'ownerId', 'profileId', 'name', 'firstPerson',
+        'secondPerson', 'speechStyle', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'profileId', 'name', 'firstPerson',
+        'secondPerson', 'speechStyle', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidId(data.profileId)
+      && data.profileId == parentProfileId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.firstPerson is string && data.firstPerson.size() <= 60
+      && data.secondPerson is string && data.secondPerson.size() <= 60
+      && data.speechStyle is string && data.speechStyle.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGrammarNote(data) {
+      return data.keys().hasAll([
+        'ownerId', 'sourceSentence', 'translatedSentence', 'sourceLang',
+        'grammarPattern', 'explanation', 'politenessLevel', 'mangaNuance',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'sourceSentence', 'translatedSentence', 'sourceLang',
+        'grammarPattern', 'explanation', 'politenessLevel', 'mangaNuance',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.sourceSentence is string && data.sourceSentence.size() >= 1 && data.sourceSentence.size() <= 500
+      && data.translatedSentence is string && data.translatedSentence.size() >= 1 && data.translatedSentence.size() <= 500
+      && isValidSourceLang(data.sourceLang)
+      && data.grammarPattern is string && data.grammarPattern.size() >= 1 && data.grammarPattern.size() <= 200
+      && data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 1500
+      && data.politenessLevel is string && data.politenessLevel.size() <= 80
+      && data.mangaNuance is string && data.mangaNuance.size() <= 600
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Collection 1: glossaryTerms ---
+    match /glossaryTerms/{termId} {
+      allow get: if isSignedIn() && isValidId(termId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(termId)
+        && isValidGlossaryTerm(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(termId)
+        && isValidGlossaryTerm(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: EditGlossaryTerm
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sourceTerm', 'reading', 'targetTranslation',
+            'category', 'sourceLang', 'nuanceNote', 'exampleJp', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(termId)
+        && isOwner(existing().ownerId);
+    }
+
+    // --- Collection 2: contextProfiles & Subcollection: characters ---
+    match /contextProfiles/{profileId} {
+      allow get: if isSignedIn() && isValidId(profileId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(profileId)
+        && isValidContextProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(profileId)
+        && isValidContextProfile(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: UpdateProfileSettings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'sourceLang', 'targetLang', 'readingOrder',
+            'translationTone', 'worldContext', 'updatedAt'
+          ])
+          ||
+          // Action: AppendDialogueMemory
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'recentDialogueContext', 'updatedAt'
+          ])
+          ||
+          // Action: UpdateFullProfile
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'sourceLang', 'targetLang', 'readingOrder',
+            'translationTone', 'worldContext', 'recentDialogueContext', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(profileId)
+        && isOwner(existing().ownerId);
+
+      // Master Gate Relational Sync for character subcollection
+      match /characters/{characterId} {
+        function parentOwnedByCaller() {
+          return exists(/databases/$(database)/documents/contextProfiles/$(profileId))
+            && get(/databases/$(database)/documents/contextProfiles/$(profileId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isSignedIn()
+          && isValidId(profileId)
+          && isValidId(characterId)
+          && isOwner(existing().ownerId)
+          && parentOwnedByCaller();
+
+        allow list: if isSignedIn()
+          && isValidId(profileId)
+          && existing().ownerId == request.auth.uid
+          && parentOwnedByCaller();
+
+        allow create: if isVerifiedUser()
+          && isValidId(profileId)
+          && isValidId(characterId)
+          && isValidCharacterProfile(incoming(), profileId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentOwnedByCaller();
+
+        allow update: if isVerifiedUser()
+          && isValidId(profileId)
+          && isValidId(characterId)
+          && isValidCharacterProfile(incoming(), profileId)
+          && isOwner(existing().ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().profileId == existing().profileId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: UpdateCharacterSpeechProfile
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'firstPerson', 'secondPerson', 'speechStyle', 'updatedAt'
+            ])
+          )
+          && parentOwnedByCaller();
+
+        allow delete: if isVerifiedUser()
+          && isValidId(profileId)
+          && isValidId(characterId)
+          && isOwner(existing().ownerId)
+          && parentOwnedByCaller();
+      }
+    }
+
+    // --- Collection 3: grammarNotes ---
+    match /grammarNotes/{noteId} {
+      allow get: if isSignedIn() && isValidId(noteId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidGrammarNote(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidGrammarNote(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: UpdateGrammarNote
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sourceSentence', 'translatedSentence', 'sourceLang',
+            'grammarPattern', 'explanation', 'politenessLevel', 'mangaNuance', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(noteId)
+        && isOwner(existing().ownerId);
+    }
+  }
+}
